@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Initium.AI - Interview Summary</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:#0a0a0f;color:#e0e0e0;min-height:100vh}
+    .navbar{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;background:#14141c;border-bottom:1px solid #1e1e2e}
+    .navbar .logo{font-size:1.3rem;font-weight:700;color:#fff}
+    .navbar .logo span{color:#6c63ff}
+    .nav-links{display:flex;gap:20px;align-items:center}
+    .nav-links a{color:#aaa;text-decoration:none;font-size:.9rem;transition:color .2s}
+    .nav-links a:hover{color:#6c63ff}
+
+    .main{max-width:700px;margin:0 auto;padding:40px 24px}
+    .back-link{display:inline-block;color:#6c63ff;text-decoration:none;font-size:.9rem;margin-bottom:20px}
+    .back-link:hover{text-decoration:underline}
+
+    .score-hero{text-align:center;background:#14141c;border:1px solid #1e1e2e;border-radius:16px;padding:40px 24px;margin-bottom:28px}
+    .score-hero h2{font-size:1.2rem;color:#888;margin-bottom:16px}
+    .score-circle{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:2.2rem;font-weight:700}
+    .score-high{background:#152d1a;border:3px solid #2a5a35;color:#6bff8b}
+    .score-mid{background:#2d2a15;border:3px solid #5a5520;color:#ffd56b}
+    .score-low{background:#2d1520;border:3px solid #5c2030;color:#ff6b6b}
+    .score-label{font-size:.9rem;color:#888}
+    .summary-text{margin-top:16px;font-size:1rem;color:#ccc;line-height:1.6}
+
+    .stat-row{display:flex;gap:14px;margin-bottom:28px}
+    .stat-card{flex:1;background:#14141c;border:1px solid #1e1e2e;border-radius:10px;padding:18px;text-align:center}
+    .stat-card .num{font-size:1.4rem;font-weight:700;color:#6c63ff}
+    .stat-card .lbl{font-size:.8rem;color:#888;margin-top:4px}
+
+    .card{background:#14141c;border:1px solid #1e1e2e;border-radius:12px;padding:24px;margin-bottom:20px}
+    .card h3{color:#fff;margin-bottom:16px;font-size:1.05rem}
+    .card ul{list-style:none;padding:0}
+    .card ul li{padding:8px 0;border-bottom:1px solid #1a1a2a;font-size:.92rem;color:#ccc;padding-left:20px;position:relative}
+    .card ul li:last-child{border-bottom:none}
+    .card ul li::before{content:'';position:absolute;left:0;top:14px;width:8px;height:8px;border-radius:50%}
+    .strengths li::before{background:#6bff8b}
+    .improvements li::before{background:#ffd56b}
+
+    .actions{display:flex;gap:12px;margin-top:8px}
+    .btn{flex:1;padding:12px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;text-align:center;text-decoration:none;display:block}
+    .btn.primary{background:#6c63ff;color:#fff}
+    .btn.primary:hover{background:#5a52e0}
+    .btn.secondary{background:transparent;color:#6c63ff;border:1px solid #6c63ff}
+    .btn.secondary:hover{background:#6c63ff22}
+
+    .loading{text-align:center;padding:60px;color:#888}
+    .spinner{width:30px;height:30px;border:3px solid #2a2a3a;border-radius:50%;border-top-color:#6c63ff;animation:spin .7s linear infinite;margin:0 auto 12px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    @media(max-width:640px){.navbar{padding:12px 16px;flex-direction:column;gap:10px}.stat-row{flex-direction:column}.actions{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">Initium<span>.AI</span></div>
+    <div class="nav-links">
+      <a href="student-dashboard.html">Dashboard</a>
+      <a href="profile.html">Profile</a>
+    </div>
+  </nav>
+
+  <div class="main">
+    <a href="student-dashboard.html" class="back-link">&#8592; Back to Dashboard</a>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Loading results...</p>
+    </div>
+
+    <div id="content" style="display:none">
+      <div class="score-hero">
+        <h2>Interview Performance</h2>
+        <div class="score-circle" id="score-circle">-</div>
+        <div class="score-label">out of 10</div>
+        <p class="summary-text" id="summary-text"></p>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card"><div class="num" id="s-asked">-</div><div class="lbl">Questions Asked</div></div>
+        <div class="stat-card"><div class="num" id="s-answered">-</div><div class="lbl">Answered</div></div>
+        <div class="stat-card"><div class="num" id="s-status">-</div><div class="lbl">Status</div></div>
+      </div>
+
+      <div class="card">
+        <h3>Strengths</h3>
+        <ul class="strengths" id="strengths-list"></ul>
+      </div>
+
+      <div class="card">
+        <h3>Areas for Improvement</h3>
+        <ul class="improvements" id="improvements-list"></ul>
+      </div>
+
+      <div class="actions">
+        <a href="camera.html" class="btn primary">Take Another Interview</a>
+        <a href="student-dashboard.html" class="btn secondary">Go to Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:5000';
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = 'index.html';
+
+    function handleUnauthorized(res) {
+      if (res.status === 401) { localStorage.clear(); window.location.href = 'index.html'; return true; }
+      return false;
+    }
+
+    function scoreClass(s) {
+      if (s >= 7) return 'score-high';
+      if (s >= 4) return 'score-mid';
+      return 'score-low';
+    }
+
+    function render(data) {
+      document.getElementById('score-circle').textContent = data.score !== null && data.score !== undefined ? data.score : '-';
+      document.getElementById('score-circle').className = 'score-circle ' + scoreClass(data.score || 0);
+      document.getElementById('summary-text').textContent = data.summary || '';
+      document.getElementById('s-asked').textContent = data.questionsAsked || '-';
+      document.getElementById('s-answered').textContent = data.questionsAnswered || '-';
+      document.getElementById('s-status').textContent = (data.status || '').replace('_', ' ');
+
+      const sl = document.getElementById('strengths-list');
+      const il = document.getElementById('improvements-list');
+      sl.innerHTML = (data.strengths && data.strengths.length > 0)
+        ? data.strengths.map(s => '<li>' + s + '</li>').join('')
+        : '<li>No data available</li>';
+      il.innerHTML = (data.improvements && data.improvements.length > 0)
+        ? data.improvements.map(s => '<li>' + s + '</li>').join('')
+        : '<li>No data available</li>';
+
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('content').style.display = 'block';
+    }
+
+    async function load() {
+      // Try localStorage first (redirect from interview page)
+      const cached = localStorage.getItem('lastResult');
+      if (cached) {
+        try { render(JSON.parse(cached)); localStorage.removeItem('lastResult'); return; } catch {}
+      }
+
+      // Fallback: fetch from student interviews
+      try {
+        const res = await fetch(API + '/student/interviews', { headers: { 'Authorization': 'Bearer ' + token } });
+        if (handleUnauthorized(res)) return;
+        const data = await res.json();
+        if (!data.success || data.data.interviews.length === 0) {
+          document.getElementById('loading').innerHTML = '<p style="color:#888">No interview data found.</p>';
+          return;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const targetId = params.get('id') ? parseInt(params.get('id')) : null;
+        let interview = targetId
+          ? data.data.interviews.find(i => i.interviewId === targetId)
+          : data.data.interviews.find(i => i.status === 'completed') || data.data.interviews[0];
+
+        if (interview) render(interview);
+        else document.getElementById('loading').innerHTML = '<p style="color:#888">Interview not found.</p>';
+      } catch {
+        document.getElementById('loading').innerHTML = '<p style="color:#ff6b6b">Cannot connect to server.</p>';
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>
